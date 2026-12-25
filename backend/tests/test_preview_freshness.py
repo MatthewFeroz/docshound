@@ -169,6 +169,38 @@ class PreviewFreshnessTests(unittest.IsolatedAsyncioTestCase):
             ("created", 87, updated.document_fingerprint),
         )
 
+    async def test_similar_findings_from_one_run_use_separate_branches(self) -> None:
+        document = self.approve("# Authentication\n\nSet a key.")
+        first = await self.preview(
+            replace(
+                document,
+                title="Configure provider authentication with environment variables",
+            )
+        )
+        second = await self.preview(
+            replace(
+                document,
+                slug="second-finding",
+                gap_index=1,
+                title="Configure provider authentication with OAuth",
+            )
+        )
+
+        self.assertNotEqual(first.branch_name, second.branch_name)
+
+    async def test_refresh_keeps_the_branch_of_an_earlier_pull_request(self) -> None:
+        first = self.approve("# Retries\n\nUse three attempts.")
+        earlier = replace(
+            await self.preview(first),
+            branch_name="docshound/configure-retries-run12345",
+        )
+        await self.publish(first, earlier)
+
+        refreshed = await self.preview(self.approve("# Retries\n\nUse five attempts."))
+
+        self.assertEqual(refreshed.branch_name, earlier.branch_name)
+        self.assertEqual(refreshed.pr_number, 87)
+
     async def test_approval_during_publication_stops_before_the_write(self) -> None:
         first = self.approve("# Retries\n\nUse three attempts.")
         change = await self.preview(first)
