@@ -97,6 +97,29 @@ class MarkdownSourceTests(unittest.TestCase):
         self.assertIn("```markdown\n## Sources\n\n- Example input\n```", updated)
         self.assertNotIn(EVIDENCE, updated)
 
+    def test_page_updates_keep_shell_comments_in_code_examples(self) -> None:
+        section = "## Set limits\n\n```bash\n# Limit attempts\nretry --max 3\n```"
+        for title in ("Set limits", r"Match \d in filters"):
+            for heading in ("", "# Draft title\n\n"):
+                with self.subTest(title=title, heading=heading):
+                    document = ApprovedDocument(
+                        slug="limits-run-1",
+                        run_id="run",
+                        gap_index=0,
+                        repo="acme/product",
+                        title=title,
+                        summary="Limit attempts.",
+                        markdown=f"{heading}{section}",
+                        source_issues=[],
+                        approved_at="2026-10-04T00:00:00+00:00",
+                        updated_at="2026-10-04T00:00:00+00:00",
+                    )
+                    expected = f"## {title}\n\n{section}" if heading else section
+                    self.assertEqual(
+                        _build_updated_document_content("# Guide\n", document),
+                        f"# Guide\n\n{expected}\n",
+                    )
+
 
 if __name__ == "__main__":
     unittest.main()
