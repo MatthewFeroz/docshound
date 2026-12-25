@@ -190,17 +190,17 @@ def check_toolchain(report: Report, *, require_free_app_ports: bool) -> None:
     else:
         report.fail("frontend dependencies", "Run: bun install --cwd frontend")
     if require_free_app_ports:
-        for port, service in ((8000, "backend"), (5173, "frontend")):
-            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
-                probe.settimeout(0.5)
-                in_use = probe.connect_ex(("127.0.0.1", port)) == 0
-            if in_use:
-                report.fail(
-                    f"port:{port}",
-                    f"Already in use. Stop the existing {service} before launch.",
-                )
-            else:
-                report.pass_(f"port:{port}", f"Available for the {service}")
+        port = 8000
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+            probe.settimeout(0.5)
+            in_use = probe.connect_ex(("127.0.0.1", port)) == 0
+        if in_use:
+            report.fail(
+                f"port:{port}",
+                "Already in use. Stop the existing server before launch.",
+            )
+        else:
+            report.pass_(f"port:{port}", "Available for DocsHound")
 
 
 def check_github(
@@ -732,7 +732,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--require-free-app-ports",
         action="store_true",
-        help="Fail when the backend or frontend development port is already in use.",
+        help="Fail when the port DocsHound serves on is already in use.",
     )
     return parser.parse_args()
 

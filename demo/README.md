@@ -14,13 +14,13 @@ From the DocsHound repository root:
 ```
 
 Stop any ordinary `./run.sh` process first; the demo launch deliberately fails
-instead of silently switching ports when `5173` or `8000` is already occupied.
+instead of silently switching ports when `8000` is already occupied.
 
 That command selects the `docshound-opencode-demo` LangSmith project, runs every
-preflight check, enables the pinned OpenCode scenario, and launches the backend
-and frontend.
+preflight check, enables the pinned OpenCode scenario, builds the frontend, and
+serves it with the API from one process.
 
-- DocsHound: <http://127.0.0.1:5173>
+- DocsHound: <http://127.0.0.1:8000>
 - Traces: <https://smith.langchain.com>
 
 Stop DocsHound with `Ctrl+C`. Trace history remains available in LangSmith.
