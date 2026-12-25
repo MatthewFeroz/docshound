@@ -159,16 +159,13 @@ async def prepare_documentation_change(
         else _build_document_content(document, file_format)
     )
     patch = _build_patch(file_path, previous_content, content)
-    branch_name = _branch_name(document)
-    # Keep the link to a pull request this preview will update when published.
     previous = get_documentation_change(document.slug)
+    if previous and previous.target_repo != target_repo:
+        previous = None
+    branch_name = previous.branch_name if previous else _branch_name(document)
+    # Keep the link to a pull request this preview will update when published.
     published = (
-        previous
-        if previous
-        and previous.status in PUBLISHED_STATUSES
-        and previous.target_repo == target_repo
-        and previous.branch_name == branch_name
-        else None
+        previous if previous and previous.status in PUBLISHED_STATUSES else None
     )
     now = datetime.now(UTC).isoformat()
     change = DocumentationChange(
@@ -604,7 +601,8 @@ def _pull_request_body(document: ApprovedDocument, change: DocumentationChange) 
 
 
 def _branch_name(document: ApprovedDocument) -> str:
-    return f"docshound/{_slugify(document.title)[:38]}-{document.run_id[:8]}"
+    title = _slugify(document.title)[:38]
+    return f"docshound/{title}-{document.run_id[:8]}-{document.gap_index + 1}"
 
 
 def _upstream_pull_request_url(change: DocumentationChange, owner: str) -> str:
