@@ -552,11 +552,10 @@ def _build_updated_document_content(
     """Append a focused section while preserving every existing page byte above it."""
     addition = document_body_markdown(document.markdown).strip()
     addition = re.sub(
-        r"^#\s+.+?\s*$",
-        f"## {document.title}",
+        r"^#[ \t]+.*",
+        lambda _match: f"## {document.title}",
         addition,
         count=1,
-        flags=re.M,
     )
     if not re.match(r"^#{2,6}\s+", addition):
         addition = f"## {document.title}\n\n{addition}"
